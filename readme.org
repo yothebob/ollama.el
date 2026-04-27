@@ -1,0 +1,97 @@
+#+TITLE: ollama.el – Simple Ollama REST integration for Emacs
+#+AUTHOR: <your name>
+#+LANGUAGE: en
+#+OPTIONS: toc:nil num:nil
+
+* Overview
+~ollama.el~ provides a minimal Emacs interface to the [[https://ollama.com][Ollama]] chat API.  
+It lets you send prompts, receive responses in a temporary =*Ollama Response*= buffer
+(in =org-mode=), and optionally view the model’s “thinking” output.
+
+* Installation
+** From Straight (recommended)
+#+BEGIN_SRC emacs-lisp
+(straight-use-package
+ '(el-patch :type git :host github :repo "yothebob/ollama.el"))
+#+END_SRC
+
+** Manual
+1. Clone or download the repository.
+2. Place =ollama.el= in a directory that is in your =load-path=.
+3. Add the following to your init file:
+   #+BEGIN_SRC emacs-lisp
+   (require 'ollama)
+   #+END_SRC
+
+* Configuration
+All user options belong to the =bb-ollama= group.
+
+| Variable                | Default value                              | Description                     |
+|-------------------------+--------------------------------------------+---------------------------------|
+| ~*bb-ollama-url*~       | ~"http://localhost:11434/api/chat"~        | Ollama REST endpoint            |
+| ~*bb-ollama-model*~     | ~"gpt-oss:120b-cloud"~                     | Model name to query             |
+
+You can customise them via =M-x customize-group RET bb-ollama RET= or
+by setting the variables in your init file, e.g.:
+
+#+BEGIN_SRC emacs-lisp
+(setq *bb-ollama-url*   "http://127.0.0.1:11434/api/chat")
+(setq *bb-ollama-model* "llama2")
+#+END_SRC
+
+* Usage
+** Interactive chat
+Invoke the command:
+
+#+BEGIN_SRC emacs-lisp
+M-x bb-ask-ollama
+#+END_SRC
+
+or use the global keybinding:
+
+#+BEGIN_SRC emacs-lisp
+C-c o l
+#+END_SRC
+
+The command:
+
+1. Prompts whether to start a new conversation (clears history).
+2. Reads a prompt (prefixed with “PLEASE answer concisely, and in org mode:”).
+3. Sends the accumulated conversation to Ollama via =curl=.
+4. Displays the model’s reply in a buffer named =*Ollama Response*= (org‑mode).
+5. If the response contains a ~thinking~ field, it is shown in =*Ollama Thought*=.
+
+** Example
+#+BEGIN_EXAMPLE
+C-c o l
+Prompt: What is the capital of France?
+#+END_EXAMPLE
+
+The reply appears in =*Ollama Response*=:
+
+#+BEGIN_SRC org
+Paris
+#+END_SRC
+
+* Customisation
+You can tweak the behaviour by editing the source functions:
+
+- ~bb--ollama-render~ – controls how JSON fields are rendered.
+- ~bb-ask-ollama~ – modify the prompt prefix or the way the conversation
+  list is built.
+
+If you need streaming output, change the ~stream~ flag in the payload
+(``(stream . :json-false)``) to ``t`` and adapt ~bb--ollama-render~ to
+handle partial JSON objects.
+
+* License
+Distributed under the GNU General Public License v3.0 or later.
+See the file =COPYING= or <https://www.gnu.org/licenses/gpl-3.0.html>.
+
+* Contributing
+Feel free to open issues or pull requests on the project’s GitHub page.
+Please keep contributions concise and well‑documented.
+
+* Acknowledgements
+Inspired by the Ollama API and Emacs’ built‑in =json= and =make-process=
+facilities.
